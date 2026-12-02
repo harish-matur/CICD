@@ -49,8 +49,13 @@ jobs:
           pip install -r requirements.txt
 
       - name: run unit test
-        run: pytest
+        run: pytest > test-report.txt
         working-directory: "./tests"
+      
+      - name: upload test report
+        uses: actions/upload-artifact@v7
+        with:
+          path: test-report.txt
   
       - name: Scan Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
