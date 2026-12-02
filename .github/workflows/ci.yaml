@@ -43,8 +43,9 @@ jobs:
           scanners: 'vuln,secret,misconfig'  # This will tell Trivy to scan for vurnabilities, secrets and and misconfigurations
           scan-ref: "."   # It tells Trivy to scan your entire repository from the root folder down, if we want to do backed folder then we can use "./backend"
       
-      - name: unit test
-        uses: onichandame/python-test-action@master
-        with:
-          deps_list: 'requirements.txt'
-        working-directory: "./test"
+      - name: install depencency
+        runs: pip install -r requirements.txt
+      
+      - name: run test
+        runs: pytest
+        working-directory: "./tests"
