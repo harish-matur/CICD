@@ -1,1 +1,28 @@
 # Goal: TO create end to end CI pipeline for DevSecOps project
+
+name: DevSecOps CI
+
+on:
+  push:
+    branches: main
+
+jobs:
+  ci-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      
+      - name: intall python lint
+        run: pip install ruff
+      
+      - name: Run python linter
+        run: ruff check .
+      
+      - name: gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
