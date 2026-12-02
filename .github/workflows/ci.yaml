@@ -74,3 +74,6 @@ jobs:
           exit-code: 1
           severity: "CRITICAL,HIGH"
 
+      - name: Push image to docker
+        run: docker push ${{ .secrets.DOCKER_USERNAME }}/cicd-test:devsecops
+
