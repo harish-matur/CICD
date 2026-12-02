@@ -18,6 +18,7 @@ jobs:
       - name: intall python lint
         run: pip install ruff
       
+      # This will auto fix the linter issue if there are any in the code
       - name: Run python linter
         run: ruff check . --fix && ruff format .
       
@@ -27,3 +28,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
       
+      - name: dependency check
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: 'fs'  # scanning the file systems and dependencies, for image we can use "image" instead of "fs"
+          exit-code: 1     # exit code one means failure or error
+          severity: "CRITICAL,HIGH"  # Exit code will be 1 only for CRITICAL and HIGH vurnability
+          scanners: 'vuln,secret,misconfig'  # This will tell Trivy to scan for vurnabilities, secrets and and misconfigurations
+          scan-ref: "."   # It tells Trivy to scan your entire repository from the root folder down, if we want to do backed folder then we can use "./backend"
+
+
