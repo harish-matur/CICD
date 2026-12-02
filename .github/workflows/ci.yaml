@@ -15,6 +15,12 @@ jobs:
         with:
           fetch-depth: 0
       
+      - name: setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+          cache: "pip"
+      
       - name: intall python lint
         run: pip install ruff
       
@@ -36,5 +42,8 @@ jobs:
           severity: "CRITICAL,HIGH"  # Exit code will be 1 only for CRITICAL and HIGH vurnability
           scanners: 'vuln,secret,misconfig'  # This will tell Trivy to scan for vurnabilities, secrets and and misconfigurations
           scan-ref: "."   # It tells Trivy to scan your entire repository from the root folder down, if we want to do backed folder then we can use "./backend"
-
-
+      
+      - name: unit test
+        uses: onichandame/python-test-action@master
+        with:
+          deps_list: 'requirement'
