@@ -23,7 +23,7 @@ jobs:
 
   dependecny-check:
     runs-on: ubuntu-latest
-    needs: [setup-python]
+    needs: [ci-code]
     steps:
 
       - name: install linter
@@ -55,7 +55,7 @@ jobs:
   
   run-test:
     runs-on: ubuntu-latest
-    needs: [dependency-vurnabilities-check, install-depencency]
+    needs: [dependency-check]
     steps:
       - name: run unit test
         run: pytest
