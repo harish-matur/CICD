@@ -56,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: unit-test-report
-          path: test/test-report.txt
+          path: tests/test-report.txt
   
       - name: Scan Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
