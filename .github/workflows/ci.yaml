@@ -75,5 +75,7 @@ jobs:
           severity: "CRITICAL,HIGH"
 
       - name: Push image to docker
-        run: docker push ${{ secrets.DOCKER_USERNAME }}/cicd-test:devsecops
+        run: |
+          docker tag cicd-test:devsecops ${{ secrets.DOCKER_USERNAME }}/cicd-test:devsecops
+          docker push ${{ secrets.DOCKER_USERNAME }}/cicd-test:devsecops
 
