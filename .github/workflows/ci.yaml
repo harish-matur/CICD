@@ -47,3 +47,4 @@ jobs:
         uses: onichandame/python-test-action@master
         with:
           deps_list: 'requirements.txt'
+        working-directory: "./test"
