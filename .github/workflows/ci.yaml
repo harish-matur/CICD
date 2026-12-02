@@ -55,4 +55,4 @@ jobs:
       - name: dockerfile scanners
         uses: hadolint/hadolint-action@v3.1.0
         with:
-          Dockerfile
+          dockerfile: Dockerfile
