@@ -44,8 +44,8 @@ jobs:
           scan-ref: "."   # It tells Trivy to scan your entire repository from the root folder down, if we want to do backed folder then we can use "./backend"
       
       - name: install depencency
-        runs: pip install -r requirements.txt
+        run: pip install -r requirements.txt
       
       - name: run test
-        runs: pytest
+        run: pytest
         working-directory: "./tests"
