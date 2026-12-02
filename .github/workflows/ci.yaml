@@ -29,7 +29,7 @@ jobs:
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
       
       - name: dependency check
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'  # scanning the file systems and dependencies, for image we can use "image" instead of "fs"
           exit-code: 1     # exit code one means failure or error
