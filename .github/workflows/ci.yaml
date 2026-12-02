@@ -19,7 +19,7 @@ jobs:
         run: pip install ruff
       
       - name: Run python linter
-        run: ruff --format check .
+        run: ruff format --check .
       
       - name: gitleaks secret scan
         uses: gitleaks/gitleaks-action@v3
