@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Testing
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# SonarQube
+.scannerwork/
+
+# Reports
+reports/
+sbom.json
+*.sarif
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
