@@ -46,4 +46,4 @@ jobs:
       - name: unit test
         uses: onichandame/python-test-action@master
         with:
-          deps_list: 'requirement'
+          deps_list: 'requirements'
