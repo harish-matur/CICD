@@ -1,5 +1,5 @@
 
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 LABEL maintainer="devops-team"
 LABEL description="Employee Management REST API"
@@ -10,19 +10,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --gid 10001 appgroup \
-    && useradd --uid 10001 \
-       --gid appgroup \
-       --no-create-home \
-       appuser
+# Upgrade OS packages to available patched versions
+RUN apk upgrade --no-cache
 
+# Create non-root user and group
+RUN addgroup -S -g 10001 appgroup \
+    && adduser -S -D -H -u 10001 \
+       -G appgroup appuser
+
+# Install application dependencies
 COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application code
 COPY --chown=appuser:appgroup app.py .
 
-USER appuser
+# Run application as non-root user
+USER 10001:10001
 
 EXPOSE 8080
 
