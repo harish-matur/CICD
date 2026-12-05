@@ -64,6 +64,7 @@ jobs:
     steps:
       - name: Scan Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
+        run: pwd
         with:
           dockerfile: Dockerfile
 
