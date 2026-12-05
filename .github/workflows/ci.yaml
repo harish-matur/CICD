@@ -30,7 +30,6 @@ jobs:
 
   security-scan:
     runs-on: ubuntu-latest
-    needs: [code-quality]
     steps:
       - name: code checkout
         uses: actions/checkout@v7
@@ -52,7 +51,7 @@ jobs:
 
   test-analysis:
     runs-on: ubuntu-latest
-    needs: [security-scan]
+    needs: [code-quality, security-scan]
     steps:
       - name: code checkout
         uses: actions/checkout@v7
