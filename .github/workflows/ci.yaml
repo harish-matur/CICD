@@ -64,6 +64,8 @@ jobs:
     steps:
       - name: List files
         run: ls -la
+      - name: code checkout
+        uses: actions/checkout@v7
         
       - name: Scan Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
