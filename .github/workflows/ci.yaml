@@ -6,10 +6,6 @@ on:
   push:
     branches: main
 
-stages:
-  - ci-code
-  - scan-build-deploy
-
 jobs:
   ci-code:
     runs-on: ubuntu-latest
@@ -63,7 +59,7 @@ jobs:
           path: tests/test-report.txt
   
   scan-build-deploy:
-    runs: ubuntu-latest
+    runs-on: ubuntu-latest
     needs: [ci-code]
     steps:
       - name: Scan Dockerfile
