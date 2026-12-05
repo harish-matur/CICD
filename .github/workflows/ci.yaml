@@ -5,8 +5,15 @@ name: DevSecOps CI
 on:
   push:
     branches: main
+  pull_request:
+    branches: main
+
+  workflow_dispactch:
 
 jobs:
+
+# This job is to setup the python
+
   code-quality:
     runs-on: ubuntu-latest
     steps:
@@ -28,6 +35,8 @@ jobs:
       - name: Run linter for Python
         run: ruff check . --fix && ruff format .
 
+# This job is to peform the security scanning using gitleaks, trivy
+
   security-scan:
     runs-on: ubuntu-latest
     steps:
@@ -48,6 +57,8 @@ jobs:
           severity: "CRITICAL,HIGH"  # Exit code will be 1 only for CRITICAL and HIGH vurnability
           scanners: 'vuln,secret,misconfig'  # This will tell Trivy to scan for vurnabilities, secrets and and misconfigurations
           scan-ref: "."   # It tells Trivy to scan your entire repository from the root folder down, if we want to do backed folder then we can use "./backend"
+
+# This job is to peform for running the test cases
 
   test-analysis:
     runs-on: ubuntu-latest
@@ -73,6 +84,8 @@ jobs:
         with:
           name: unit-test-report
           path: tests/test-report.txt
+
+# This job is to build, scan and deploy the image
 
   scan-build-deploy:
     runs-on: ubuntu-latest
