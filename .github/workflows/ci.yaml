@@ -7,7 +7,7 @@ on:
     branches: main
 
 jobs:
-  Code quality:
+  code quality:
     runs-on: ubuntu-latest
     steps:
       - name: code checkout
@@ -28,9 +28,9 @@ jobs:
       - name: Run linter for Python
         run: ruff check . --fix && ruff format .
 
-  Security scan:
+  security scan:
     runs-on: ubuntu-latest
-    needs: [Code-quality]
+    needs: [code-quality]
     steps:
       - name: code checkout
         uses: actions/checkout@v7
@@ -52,7 +52,7 @@ jobs:
 
   test analysis:
     runs-on: ubuntu-latest
-    needs: [Security-scan]
+    needs: [security-scan]
     steps:
       - name: code checkout
         uses: actions/checkout@v7
@@ -75,10 +75,9 @@ jobs:
 
   scan-build-deploy:
     runs-on: ubuntu-latest
-    needs: [Code-quality, Security-scan, test-analysis]
+    needs: [code-quality, security-scan, test-analysis]
     steps:
-      - name: List files
-        run: ls -la
+
       - name: code checkout
         uses: actions/checkout@v7
 
