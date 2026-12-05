@@ -1,10 +1,14 @@
-# Goal: TO create end to end CI pipeline for DevSecOps project
+# Goal: To create end to end CI pipeline for DevSecOps project
 
 name: DevSecOps CI
 
 on:
   push:
     branches: main
+
+stages:
+  - ci-code
+  - scan-build-deploy
 
 jobs:
   ci-code:
@@ -58,6 +62,10 @@ jobs:
           name: unit-test-report
           path: tests/test-report.txt
   
+  scan-build-deploy:
+    runs: ubuntu-latest
+    needs: [ci-code]
+    steps:
       - name: Scan Dockerfile
         uses: hadolint/hadolint-action@v3.1.0
         with:
@@ -82,4 +90,3 @@ jobs:
 
       - name: Push Image to Docker Hub
         run: docker push ${{ secrets.DOCKER_USERNAME }}/cicd-test:devsecops
-
