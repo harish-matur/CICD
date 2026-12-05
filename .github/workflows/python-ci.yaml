@@ -93,7 +93,7 @@ jobs:
       - name: setup python
         run: actions/setup-python@v7
         with:
-          python-version: {{ env.PYTHON_VERSION}}
+          python-version: {{ env.PYTHON_VERSION }}
 
       - name: install pytest and dependencies
         run: |
