@@ -1,0 +1,73 @@
+name: Docker Build
+
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        required: true
+        type: string
+
+    secrets:
+      DOCKER_TOKEN:
+        required: true
+      DOCKER_USERNAME:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/${{ inputs.service_name }}
+  IMAGE_TAG: ${{ github.sha }}
+  SERVICE_NAME: ${{ inputs.service_name }}
+
+
+jobs:
+  build-scan-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+
+# failure-threshold: warning → Fails on warning AND error (ignores info and style).
+# failure-threshold: info → Fails on info, warning, AND error (ignores style).
+# failure-threshold: style → Fails on everything (style, info, warning, and error)
+
+      - name: Dockerfile linter
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: ${{ inputs.service_name }}/Dockerfile
+          failure-threshold: error  # If anything is in error state for linting then it will fail, if we want to cover WARNING and ERROR then we need to give as "warning"
+
+      - name: Build Docker image
+        run: docker build -f ${{ env.SERVICE_NAME }}/Dockerfile -t ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG}} ${{ env.SERVICE_NAME }}
+
+      - name: Docker Image Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: "${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG}}"
+          exit-code: 1
+          format: table
+          severity: "CRITICAL,HIGH"
+          output: "image-scan-report.txt"
+
+      - name: upload docker scan report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.SERVICE_NAME }}-image-scan-report
+          path: "image-scan-report.txt"
+          retention-days: 5
+
+      - name: Docker Login
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses:  docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Docker Image Push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker push "${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG}}"

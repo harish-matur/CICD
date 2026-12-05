@@ -1,0 +1,33 @@
+name: App Service CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app-service/**'
+      - '.github/workflows/app-ci.yaml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app-service/**'
+      - '.github/workflows/app-ci.yaml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app-ci:
+    uses: my-org/central-ci-workflows/.github/workflows/microservice-ci.yaml@main
+    with:
+      service_name: app-service
+      language: python
+      language_version: "3.12"
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}

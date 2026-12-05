@@ -1,0 +1,74 @@
+name: Centralized Microservice CI
+
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        required: true
+        type: string
+
+      language:
+        required: true
+        type: string
+
+      language_version:
+        required: true
+        type: string
+
+    secrets:
+      GITLEAKS_LICENSE:
+        required: true
+
+      DOCKER_USERNAME:
+        required: true
+
+      DOCKER_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-input:
+    if: inputs.language != 'python' && inputs.language != 'java'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate language
+        run: |
+          echo "Unsupported programming language"
+          exit 1
+
+  python-ci:
+    if: inputs.language == 'python'
+    uses: ./.github/workflows/python-ci.yaml
+    with:
+      python_version: ${{ inputs.language_version }}
+      service_name: ${{ inputs.service_name }}
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  java-ci:
+    if: inputs.language == 'java'
+    uses: ./.github/workflows/java-ci.yaml
+    with:
+      java_version: ${{ inputs.language_version }}
+      service_name: ${{ inputs.service_name }}
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  docker-ci:
+    needs: [python-ci, java-ci]
+
+    if: |
+      !cancelled() &&
+      (
+        needs.python-ci.result == 'success' ||
+        needs.java-ci.result == 'success'
+      )
+
+    uses: ./.github/workflows/docker-ci.yaml
+    with:
+      service_name: ${{ inputs.service_name }}
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}

@@ -1,0 +1,134 @@
+# CI Pipeline for Python
+
+name: Python CI
+
+on:
+  workflow_call:
+    inputs:
+      python_version:
+        required: true
+        type: string
+
+      service_name:
+        required: true
+        type: string
+
+    secrets:
+      GITLEAKS_LICENSE:
+        required: true
+
+
+permissions:
+  contents: read
+env:
+  PYTHON_VERSION: ${{ inputs.python_version }}
+  SERVICE_NAME: ${{ inputs.service_name }}
+
+jobs:
+  code-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+
+      - name: setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Run linter
+        run: ruff check --output-format=github .
+        working-directory: ${{ env.SERVICE_NAME }}
+
+      - name: check formatting
+        run: ruff format --check .
+        working-directory: ${{ env.SERVICE_NAME }}
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+
+      - name: setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: check gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+      - name: depencency vurnabilities test
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          severity: "CRITICAL,HIGH"
+          exit-code: 1
+          format: table
+          scan-ref: "${{ env.SERVICE_NAME }}"
+          scanners: "misconfig,vuln,secret"
+          output: "trivy-scan-report.txt"
+
+      - name: upload trivy scan report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-dependency-scan-report
+          path: trivy-scan-report.txt
+          retention-days: 5
+
+  test-analysis:
+    runs-on: ubuntu-latest
+    needs: [code-quality, security-scan]
+    steps:
+      - name: code checkout
+        uses: actions/checkout@v7
+
+      - name: setup python
+        run: actions/setup-python@v7
+        with:
+          python-version: {{ env.PYTHON_VERSION}}
+
+      - name: install pytest and dependencies
+        run: |
+          pip install pytest
+          pip install -r requirements.txt
+        working-directory: ${{ env.SERVICE_NAME }}
+
+      - name: Run unit test
+        run: |
+          set -o pipefail
+          pytest -v 2>&1 | tee unit-test-report.txt
+        working-directory: "./${{ .env.SERVICE_NAME }}"
+
+      - name: Run unit tests and code coverage
+        working-directory: ${{ env.SERVICE_NAME }}
+        run: |
+          set -o pipefail
+          pytest -v \
+            --cov=app \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --cov-report=html:coverage-report \
+            --cov-fail-under=80 \
+            --junitxml=unit-test-report.xml \
+            2>&1 | tee unit-test-report.txt
+
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.SERVICE_NAME }}-test-coverage-report
+          path: |
+            ${{ env.SERVICE_NAME }}/unit-test-report.txt
+            ${{ env.SERVICE_NAME }}/unit-test-report.xml
+            ${{ env.SERVICE_NAME }}/coverage.xml
+            ${{ env.SERVICE_NAME }}/coverage-report/
+          retention-days: 5
